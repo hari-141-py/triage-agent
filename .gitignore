@@ -1,5 +1,22 @@
+# Secrets
 .env
+*.pem
+*.key
+
+# Runtime data (created by containers, owned by root)
+data/
+
+# Python
 __pycache__/
 *.pyc
+.venv/
+venv/
+
+# Node / Vite
 node_modules/
+web/node_modules/
 dist/
+.vite/
+
+# Windows leftovers
+*Zone.Identifier

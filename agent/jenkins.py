@@ -48,7 +48,7 @@ class JenkinsClient:
     def stages(self, job: str, number: int) -> list[dict]:
         data = self._get(f"/job/{job}/{number}/wfapi/describe").json()
         return [
-            {"name": s.get("name"), "status": s.get("status")}
+            {"name": s.get("name"), "status": s.get("status"), "ms": s.get("durationMillis")}
             for s in data.get("stages", [])
         ]
 

@@ -15,6 +15,9 @@ class Settings:
     jenkins_user: str
     jenkins_token: str
     jenkins_job: str
+    github_repo: str
+    ollama_url: str
+    ollama_model: str
 
 
 def load_settings() -> Settings:
@@ -23,4 +26,7 @@ def load_settings() -> Settings:
         jenkins_user=_required("JENKINS_USER"),
         jenkins_token=_required("JENKINS_API_TOKEN"),
         jenkins_job=os.environ.get("JENKINS_JOB", "task-tracker-pipeline").strip(),
+        github_repo=os.environ.get("GITHUB_REPO", "hari-141-py/task-tracker").strip(),
+        ollama_url=os.environ.get("OLLAMA_URL", "http://host.docker.internal:11434").strip(),
+        ollama_model=os.environ.get("OLLAMA_MODEL", "qwen2.5:3b").strip(),
     )

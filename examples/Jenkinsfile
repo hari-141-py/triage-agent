@@ -1,0 +1,26 @@
+// Template: adjust image name, test command and credentials IDs to your app.
+pipeline {
+  agent any
+  environment { IMAGE = "ghcr.io/OWNER/APP:${BUILD_NUMBER}" }
+  stages {
+    stage('Checkout') { steps { checkout scm } }
+    stage('Install + unit tests') { steps { sh 'pip install -r requirements.txt && pytest' } }
+    stage('SonarQube scan') { steps { withSonarQubeEnv('sonar') { sh 'sonar-scanner' } } }
+    stage('Quality gate') { steps { timeout(time: 5, unit: 'MINUTES') { waitForQualityGate abortPipeline: true } } }
+    stage('Docker build') { steps { sh 'docker build -t $IMAGE .' } }
+    stage('Push image') {
+      steps {
+        withCredentials([usernamePassword(credentialsId: 'ghcr', usernameVariable: 'U', passwordVariable: 'P')]) {
+          sh 'echo "$P" | docker login ghcr.io -u "$U" --password-stdin && docker push $IMAGE'
+        }
+      }
+    }
+    stage('Deploy') { steps { sh 'docker compose up -d' } }
+  }
+  post {
+    failure {
+      sh '''curl -sS -X POST http://triage-api:8000/api/hooks/jenkins -H "Content-Type: application/json" \
+        -d "{\\"job\\":\\"$JOB_NAME\\",\\"build\\":$BUILD_NUMBER}" || true'''
+    }
+  }
+}
